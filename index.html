@@ -74,7 +74,7 @@ td:first-child{white-space:nowrap}
 .verdict{font-size:20px;font-weight:700;margin:4px 0}
 .verdict.ok{color:var(--ok)} .verdict.bad{color:var(--bad)}
 .note{background:var(--warn-soft);color:var(--warn-ink);border-radius:10px;padding:10px 12px;font-size:15px;margin:8px 0}
-.exp{font-size:16px}
+.exp{font-size:16px;white-space:pre-wrap}
 .foot{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:8px 16px calc(10px + env(safe-area-inset-bottom))}
 .foot .in{max-width:640px;margin:0 auto}
 .foot .btn{margin:0}
@@ -82,6 +82,11 @@ td:first-child{white-space:nowrap}
 .wlist .item{border-top:1px solid var(--line);padding:10px 0;font-size:15px}
 .wlist .item:first-child{border-top:0}
 .hidden{display:none!important}
+.ansText{white-space:pre-wrap;background:var(--ok-soft);border:1.5px solid var(--ok);border-radius:12px;padding:12px;margin:8px 0;font-size:17px;line-height:1.7}
+.self{display:flex;gap:10px;margin-top:10px}
+.self .btn{margin:0}
+.btn.okb{background:var(--ok);color:#fff}
+.btn.badb{background:var(--bad);color:#fff}
 .stick{position:-webkit-sticky;position:sticky;top:0;z-index:5;background:var(--bg);margin:0 -16px;padding:8px 16px;border-bottom:1px solid var(--line)}
 .showBtn{display:none}
 .hideAns .showBtn{display:block}
@@ -97,6 +102,8 @@ td:first-child{white-space:nowrap}
 <!-- 題庫：新增科目時，在這裡加一行 script，並把同一個檔名加進 sw.js 的 FILES -->
 <script src="data/history-115-1-2.js"></script>
 <script src="data/chinese-115-1-2.js"></script>
+<script src="data/english-abc-2026-09.js"></script>
+<script src="data/math-115-1-2.js"></script>
 
 <script>
 (function(){
@@ -162,6 +169,28 @@ function pickWeighted(list, n){
   return items.slice(0, n).map(function(x){ return x.q; });
 }
 
+var TYPE_NAME = {single:"單選", multi:"多選", card:"問答"};
+function qName(q){ return q.label || ("第 "+q.n+" 題"); }
+function ansShort(q){ return q.type==="card" ? "" : "（答案 "+q.ans+"）"; }
+function ansHTML(q){
+  if(q.type==="card") return '<div style="margin-top:8px"><b>答案</b></div><div class="ansText">'+esc(q.a)+'</div>';
+  return '<div style="margin-top:6px">正確答案：<b>'+q.ans.split("").join("、")+'</b></div>';
+}
+function optsHTML(q, mark){
+  return (q.opts||[]).map(function(o,k){ var L=LETTERS[k];
+    return '<div class="opt'+(mark && q.ans.indexOf(L)>=0?' right':'')+'" data-k="'+L+'" style="cursor:default"><span class="k">'+L+'</span><span>'+esc(o)+'</span></div>'; }).join('');
+}
+function record(q, ok){
+  var r = rec(q); r.seen++;
+  if(ok){ r.correct++; r.streak++; S.right++; if(r.inBook && S.mode==="review" && r.streak>=2) r.inBook=false; }
+  else { r.wrong++; r.streak=0; r.inBook=true; S.wrongs.push(q); }
+  save(); return r;
+}
+function reviewMsg(ok, r){
+  if(S.mode==="review" && ok && r.inBook) return '<p class="sub">再答對 1 次就會移出錯題本。</p>';
+  if(S.mode==="review" && ok && !r.inBook) return '<p class="sub">已移出錯題本 👍</p>';
+  return '';
+}
 function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
 function setFoot(label, fn, disabled){
   if(!label){ foot.classList.add("hidden"); return; }
@@ -171,6 +200,8 @@ function setFoot(label, fn, disabled){
 // ---------- HOME ----------
 function home(){
   setFoot(null);
+  var subjAll0 = ALL.filter(function(q){ return q.subject===prefs.subject; });
+  if(prefs.type!=="all" && !subjAll0.some(function(q){ return q.type===prefs.type; })){ prefs.type="all"; savePrefs(); }
   var p = pool();
   var subjAll = ALL.filter(function(q){ return q.subject===prefs.subject; });
   var book = subjAll.filter(function(q){ return DB.q[q.id] && DB.q[q.id].inBook; });
@@ -203,7 +234,9 @@ function home(){
     h += '</div>';
   }
   h += '<h2>題型</h2><div class="chips">';
-  [["all","全部"],["single","單選"],["multi","多選"]].forEach(function(t){
+  var tps = [["all","全部"]];
+  ["single","multi","card"].forEach(function(t){ if(subjAll.some(function(q){return q.type===t;})) tps.push([t, TYPE_NAME[t]]); });
+  tps.forEach(function(t){
     h += '<button class="chip" data-type="'+t[0]+'" aria-pressed="'+(prefs.type===t[0])+'">'+t[1]+'</button>';
   });
   h += '</div><h2>每回題數</h2><div class="chips">';
@@ -267,8 +300,27 @@ function show(){
   var h = '<div class="top"><button class="link" id="quit">← 回首頁</button><span class="sub">'+(S.mode==="review"?"錯題複習　":"")+(S.i+1)+' / '+S.list.length+'</span></div>';
   h += '<div class="bar"><i style="width:'+(S.i*100/S.list.length)+'%"></i></div>';
   h += '<div class="card">';
-  h += '<span class="tag">'+esc(q.subject)+'</span><span class="tag">'+esc(q.unit||"")+'</span><span class="tag">'+(q.type==="multi"?"多選":"單選")+'</span><span class="sub">原第 '+q.n+' 題</span>';
+  h += '<span class="tag">'+esc(q.subject)+'</span><span class="tag">'+esc(q.unit||"")+'</span><span class="tag">'+TYPE_NAME[q.type]+'</span><span class="sub">'+esc(qName(q))+'</span>';
   h += qBody(q);
+  if(q.type==="card"){
+    h += '<p class="sub">先在紙上算算看或想一想，再按「看答案」，自己判斷對錯。</p><div id="fb"></div></div>';
+    app.innerHTML = h; window.scrollTo(0,0);
+    document.getElementById("quit").onclick = function(){ if(S.i===0 || confirm("離開這回練習？已作答的紀錄會保留。")) home(); };
+    setFoot("看答案", function(){
+      var fb = document.getElementById("fb");
+      fb.innerHTML = ansHTML(q) + (q.exp ? '<p class="exp"><b>詳解</b>　'+esc(q.exp)+'</p>' : '')
+        + '<div class="self"><button class="btn okb" id="selfOk">✓ 我答對了</button><button class="btn badb" id="selfBad">✗ 我答錯了</button></div>';
+      setFoot(null);
+      function done(ok){
+        var r = record(q, ok);
+        fb.querySelector(".self").outerHTML = '<div class="verdict '+(ok?'ok':'bad')+'">'+(ok?'✓ 答對了':'✗ 答錯了，已加入錯題本')+'</div>'+reviewMsg(ok, r);
+        setFoot(S.i+1<S.list.length ? "下一題" : "看結果", next);
+      }
+      document.getElementById("selfOk").onclick = function(){ done(true); };
+      document.getElementById("selfBad").onclick = function(){ done(false); };
+    });
+    return;
+  }
   h += '<div id="opts">';
   q.opts.forEach(function(o,k){
     h += '<button class="opt" data-k="'+LETTERS[k]+'"><span class="k">'+LETTERS[k]+'</span><span>'+esc(o)+'</span></button>';
@@ -297,12 +349,7 @@ function check(){
   S.done = true;
   var mine = S.sel.slice().sort().join("");
   var ok = mine === q.ans;
-  var r = rec(q);
-  r.seen++;
-  if(ok){ r.correct++; r.streak++; S.right++;
-    if(r.inBook && S.mode==="review" && r.streak>=2) r.inBook=false;
-  } else { r.wrong++; r.streak=0; r.inBook=true; S.wrongs.push(q); }
-  save();
+  var r = record(q, ok);
   app.querySelectorAll(".opt").forEach(function(x){
     var k=x.dataset.k; x.classList.remove("sel");
     if(q.ans.indexOf(k)>=0) x.classList.add("right");
@@ -312,8 +359,7 @@ function check(){
   h += '<div>正確答案：<b>'+q.ans.split("").join("、")+'</b>'+(ok?'':'　你的答案：'+(mine.split("").join("、")||"—"))+'</div>';
   if(q.note) h += '<div class="note">'+esc(q.note)+'</div>';
   if(q.exp) h += '<p class="exp"><b>詳解</b>　'+esc(q.exp)+'</p>';
-  if(S.mode==="review" && ok && r.inBook) h += '<p class="sub">再答對 1 次就會移出錯題本。</p>';
-  if(S.mode==="review" && ok && !r.inBook) h += '<p class="sub">已移出錯題本 👍</p>';
+  h += reviewMsg(ok, r);
   document.getElementById("fb").innerHTML = h;
   setFoot(S.i+1<S.list.length ? "下一題" : "看結果", next);
 }
@@ -325,7 +371,7 @@ function result(){
   h += '<div class="card stats"><div class="stat"><b>'+S.right+'/'+n+'</b><span>答對</span></div><div class="stat"><b>'+pct+'%</b><span>答對率</span></div><div class="stat"><b>'+S.wrongs.length+'</b><span>答錯</span></div></div>';
   if(S.wrongs.length){
     h += '<h2>這回答錯的題目</h2><div class="card wlist">';
-    S.wrongs.forEach(function(q){ h += '<div class="item"><b>第 '+q.n+' 題</b>（答案 '+q.ans+'）'+esc((q.q.length>40?q.q.slice(0,40)+"…":q.q))+'</div>'; });
+    S.wrongs.forEach(function(q){ h += '<div class="item"><b>'+esc(qName(q))+'</b>'+ansShort(q)+' '+esc((q.q.length>40?q.q.slice(0,40)+"…":q.q))+'</div>'; });
     h += '</div><button class="btn ghost" id="redo">馬上重做這幾題</button>';
   } else h += '<p>全對，太強了！🎉</p>';
   app.innerHTML = h; window.scrollTo(0,0);
@@ -338,7 +384,7 @@ function bookList(book){
   var h = '<div class="top"><button class="link" id="back">← 回首頁</button></div><h1>錯題本</h1><p class="sub">共 '+book.length+' 題，依答錯次數排序</p><div class="card wlist">';
   book.slice().sort(function(a,b){ return DB.q[b.id].wrong - DB.q[a.id].wrong; }).forEach(function(q){
     var r=DB.q[q.id];
-    h += '<div class="item"><b>第 '+q.n+' 題</b>　<span class="sub">錯 '+r.wrong+' 次・答案 '+q.ans+'</span><br>'+esc(q.q.length>60?q.q.slice(0,60)+"…":q.q)+'</div>';
+    h += '<div class="item"><b>'+esc(qName(q))+'</b>　<span class="sub">錯 '+r.wrong+' 次'+ansShort(q)+'</span><br>'+esc(q.q.length>60?q.q.slice(0,60)+"…":q.q)+'</div>';
   });
   h += '</div>';
   app.innerHTML = h; window.scrollTo(0,0);
@@ -365,11 +411,9 @@ function study(){
   h += '<div class="chips" style="margin:8px 0"><button class="chip" id="hideTg" aria-pressed="'+T.hide+'">🙈 先遮住答案</button>'
      + '<button class="chip" id="bookTg" aria-pressed="'+inBook+'">'+(inBook?'★ 已在錯題本':'☆ 不熟，加入錯題本')+'</button></div>';
   h += '<div class="card">';
-  h += '<span class="tag">'+esc(q.unit||"")+'</span><span class="tag">'+(q.type==="multi"?"多選":"單選")+'</span><span class="sub">原第 '+q.n+' 題</span>';
+  h += '<span class="tag">'+esc(q.unit||"")+'</span><span class="tag">'+TYPE_NAME[q.type]+'</span><span class="sub">'+esc(qName(q))+'</span>';
   h += qBody(q);
-  q.opts.forEach(function(o,k){
-    h += '<div class="opt" data-k="'+LETTERS[k]+'" style="cursor:default"><span class="k">'+LETTERS[k]+'</span><span>'+esc(o)+'</span></div>';
-  });
+  h += optsHTML(q, false);
   h += '<div id="ansBox"></div></div>';
   h += '<div class="chips" style="justify-content:space-between;margin-top:4px"><button class="chip" id="prev"'+(T.i?'':' disabled')+'>← 上一題</button>'
      + '<button class="chip" id="toPractice">用這些題目練習 →</button></div>';
@@ -386,8 +430,8 @@ function study(){
 }
 function reveal(){
   var q = T.list[T.i];
-  app.querySelectorAll(".opt").forEach(function(x){ if(q.ans.indexOf(x.dataset.k)>=0) x.classList.add("right"); });
-  var h = '<div style="margin-top:6px">正確答案：<b>'+q.ans.split("").join("、")+'</b></div>';
+  if(q.type!=="card") app.querySelectorAll(".opt").forEach(function(x){ if(q.ans.indexOf(x.dataset.k)>=0) x.classList.add("right"); });
+  var h = ansHTML(q);
   if(q.note) h += '<div class="note">'+esc(q.note)+'</div>';
   if(q.exp) h += '<p class="exp"><b>詳解</b>　'+esc(q.exp)+'</p>';
   document.getElementById("ansBox").innerHTML = h;
@@ -419,15 +463,12 @@ function overview(list){
     if(q.unit!==cur){ cur=q.unit; h += '<h2 id="u'+used.indexOf(cur)+'" style="scroll-margin-top:12px">'+esc(cur||"")+'</h2>'; }
     var r = DB.q[q.id], inBook = !!(r && r.inBook);
     h += '<div class="card ov'+(hide?' hideAns':'')+'" data-i="'+idx+'">';
-    h += '<div class="top"><span><span class="tag">'+(q.type==="multi"?"多選":"單選")+'</span><span class="sub">原第 '+q.n+' 題</span></span>'
+    h += '<div class="top"><span><span class="tag">'+TYPE_NAME[q.type]+'</span><span class="sub">'+esc(qName(q))+'</span></span>'
        + '<button class="link bk" style="font-size:14px">'+(inBook?'★ 錯題本':'☆ 加入錯題本')+'</button></div>';
     h += qBody(q);
-    q.opts.forEach(function(o,k){
-      var L = LETTERS[k];
-      h += '<div class="opt'+(q.ans.indexOf(L)>=0?' right':'')+'" style="cursor:default"><span class="k">'+L+'</span><span>'+esc(o)+'</span></div>';
-    });
+    h += optsHTML(q, true);
     h += '<button class="btn ghost showBtn" style="padding:10px;font-size:16px">看答案</button>';
-    h += '<div class="ansPart"><div style="margin-top:6px">正確答案：<b>'+q.ans.split("").join("、")+'</b></div>';
+    h += '<div class="ansPart">'+ansHTML(q);
     if(q.note) h += '<div class="note">'+esc(q.note)+'</div>';
     if(q.exp) h += '<p class="exp"><b>詳解</b>　'+esc(q.exp)+'</p>';
     h += '</div></div>';

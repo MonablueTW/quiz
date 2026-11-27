@@ -1,0 +1,93 @@
+// 英文｜ABC互動英語 2026 年 9 月號 單元複習卷 Test 6–8
+window.QUIZ_BANK = window.QUIZ_BANK || [];
+(function(){
+var U7 = "Unit 7 Nobody Is Perfect", U8 = "Unit 8 Peter Pan", U9 = "Unit 9–10 Pikmin Bloom / Taiwan";
+var P6 = "It is not possible to be perfect all the time. We all make mistakes. Most people think they are silly or not very skillful when they make mistakes. That is not a good way to think. They need to remember that it's OK to make mistakes. Mistakes help us grow and become better. Also, we don't have to look like or live like other people. Their photos on the Internet may look perfect. However, that may not be true. They may have the same problems that we do. We shouldn't compare ourselves to others. We should learn to love and accept both our good points and our weak points.";
+var P7 = "One night long ago, Peter Pan and Tinker Bell went to the home of Wendy, John, and Michael Darling. Wendy helped Peter join his shadow. To thank her, Peter invited her to Neverland. It was a magical place, and children there never grew old. Wendy woke up her brothers, and they all flew to Neverland. There, the Darlings met the Lost Boys and had many adventures with them. These boys had no parents, just like Peter. One day, the Darlings and the Lost Boys were caught by Captain Hook. Hook hated Peter because he lost his hand to Peter in a fight. Luckily, Peter rescued everyone before they became food for a crocodile. In the end, Peter beat Hook and sent the Darlings home.";
+var P8C = "Tourists love to come to Taiwan, and many of them are from Korea. Koreans love Taiwanese culture because it makes them think of Korea __(8)__ the past. They __(9)__ this warm feeling \"Taiwan sensibility.\" They get it in Taiwan's markets and old streets. They also feel it when __(10)__ locals smile at them. This feeling is __(11)__ old and new. Koreans __(12)__ it because they can enjoy modern everyday life while also experiencing history and tradition.";
+var P8 = "Video games are popular all over the world. Most of them keep people inside their homes for many hours. However, Pikmin Bloom is not the same. It wants you to go outside, stay in shape, and enjoy nature. It does that with little plantlike creatures called Pikmin. With every step you take, you plant Pikmin. When they get big enough, you pull them out. After that, they follow you on your walks and find things like fruit. The video game lets you see your path and number of steps. You can also take photos with your Pikmin. Pikmin Bloom has many levels, and it's a lot of fun trying to get to higher ones.";
+window.QUIZ_BANK.push({
+  subject: "英文",
+  set: "ABC互動英語 2026年9月號",
+  units: [U7, U8, U9],
+  questions: [
+// ---- Test 6 ----
+{n:601,label:"Test 6 第 1 題",unit:U7,q:"I cleaned my room by myself; ____ helped me.",opts:["nothing","nobody","everything","everybody"],ans:"B",
+ exp:"by myself（我自己一個人）→ 沒有人幫我：nobody（沒有人）。nothing 是「沒有東西」，指物不指人。\n句意：我自己打掃房間，沒有人幫我。"},
+{n:602,label:"Test 6 第 2 題",unit:U7,q:"Ellen is sad about ____ to get into her dream school.",opts:["forgetting","failing","finishing","passing"],ans:"B",
+ exp:"fail to + V：沒能做到…。sad（難過）→ 沒考上夢想學校：failing to get into。about 是介系詞，後面接 V-ing。\n句意：Ellen 因為沒進夢想學校而難過。"},
+{n:603,label:"Test 6 第 3 題",unit:U7,q:"Jessie is ____ in English, but she's really good at math.",opts:["wrong","strong","smart","weak"],ans:"D",
+ exp:"but 表示前後相反：數學很好 ↔ 英文很「弱」→ weak（弱的，也可說 poor）。be weak in…＝不擅長…。\n句意：Jessie 英文不好，但數學很棒。"},
+{n:604,label:"Test 6 第 4 題",unit:U7,q:"One main ____ of going to school is to learn things.",opts:["mind","act","point","way"],ans:"C",
+ exp:"the point of…＝…的重點、目的。one main point＝一個主要目的。\n句意：上學的一個主要目的就是學東西。"},
+{n:605,label:"Test 6 第 5 題",unit:U7,q:"My grandmother looks young and happy in this old ____.",opts:["photo","mistake","life","smile"],ans:"A",
+ exp:"in this old photo＝在這張舊照片裡。\n句意：我奶奶在這張舊照片裡看起來年輕又快樂。"},
+{n:606,label:"Test 6 第 6 題",unit:U7,group:P6,q:"According to the passage, what do most people do after they make a mistake?",
+ opts:["They never try to fix the problem.","They give up trying next time.","They get angry with others.","They feel bad about themselves."],ans:"D",
+ exp:"文中：Most people think they are silly or not very skillful when they make mistakes.（大多數人犯錯時會覺得自己很笨、不夠厲害）→ 對自己感覺很差：They feel bad about themselves."},
+{n:607,label:"Test 6 第 7 題",unit:U7,group:P6,q:"What does the passage say about photos on the Internet?",
+ opts:["They may not show how people really live.","They often show people's weak points.","They make us happy about ourselves.","They often do not look perfect."],ans:"A",
+ exp:"文中：Their photos on the Internet may look perfect. However, that may not be true.（網路照片看起來很完美，但不一定是真的）→ 照片不一定呈現真實生活。"},
+{n:608,label:"Test 6 第 8 題",unit:U7,group:P6,q:"What is the passage trying to tell us?",
+ opts:["Comparing ourselves to others helps us become better.","We should learn from other people's good points.","Mistakes are part of learning and growing.","We should not make the same mistakes."],ans:"C",
+ exp:"主旨：犯錯沒關係，Mistakes help us grow and become better（錯誤讓我們成長、變得更好）。(A) 文中說 We shouldn't compare ourselves to others，剛好相反。"},
+// ---- Test 7 ----
+{n:701,label:"Test 7 第 1 題",unit:U8,q:"Rita was so sad that she couldn't stop ____.",opts:["crying","speaking","smiling","sleeping"],ans:"A",
+ exp:"so…that…＝如此…以致於…。sad（難過）→ 停不下來「哭」。stop + V-ing＝停止做某事。\n句意：Rita 難過到哭個不停。"},
+{n:702,label:"Test 7 第 2 題",unit:U8,q:"Lily ____ a lot of people to the party, and I was there too.",opts:["corrected","failed","invited","joined"],ans:"C",
+ exp:"invite + 人 + to 活動＝邀請某人參加。\n句意：Lily 邀了很多人來派對，我也在場。"},
+{n:703,label:"Test 7 第 3 題",unit:U8,q:"The two men were angry and got into a ____.",opts:["fight","daughter","child","family"],ans:"A",
+ exp:"get into a fight＝打起來、起衝突。\n句意：那兩個男人很生氣，打了起來。"},
+{n:704,label:"Test 7 第 4 題",unit:U8,q:"Your words ____ Matt's feelings. You should say sorry to him.",opts:["met","copied","sold","hurt"],ans:"D",
+ exp:"hurt one's feelings＝傷了某人的心（hurt 三態同形）。後句要你道歉 → 你說的話傷到他了。"},
+{n:705,label:"Test 7 第 5 題",unit:U8,q:"How do you ____ to spend your holiday?",opts:["call","plan","taste","bake"],ans:"B",
+ exp:"plan to + V＝計畫做某事。\n句意：你打算怎麼過假期？"},
+{n:706,label:"Test 7 第 6 題",unit:U8,q:"Jason ____ the race. He's such a fast runner!",opts:["kicked","won","sailed","rode"],ans:"B",
+ exp:"win the race＝贏得比賽（win 過去式 won）。後句說他跑很快 → 贏了。"},
+{n:707,label:"Test 7 第 7 題",unit:U8,q:"It took us four hours to ____ the top of the mountain.",opts:["hold","mail","spot","reach"],ans:"D",
+ exp:"reach＝到達（後面直接接地點，不用 to）。It took + 人 + 時間 + to V＝某人花了多少時間做…。\n句意：我們花了四小時才到達山頂。"},
+{n:708,label:"Test 7 第 8 題",unit:U8,group:P7,q:"What were John and Michael doing when Peter and Tinker Bell came?",
+ opts:["They were watching TV.","They were playing games.","They were having dinner.","They were sleeping."],ans:"D",
+ exp:"文中：One night…Wendy woke up her brothers（晚上，Wendy 把弟弟們叫醒）→ John 和 Michael 當時在睡覺。"},
+{n:709,label:"Test 7 第 9 題",unit:U8,group:P7,q:"Why is Neverland a special place?",
+ opts:["There are crocodiles that can talk.","Children there all have the same parents.","Everyone there has no shadow.","People stay young all their lives."],ans:"D",
+ exp:"文中：It was a magical place, and children there never grew old.（那裡的孩子永遠不會長大）→ 永遠保持年輕。"},
+{n:710,label:"Test 7 第 10 題",unit:U8,group:P7,q:"Which of the following is most likely true about Hook?",
+ opts:["He wanted to hurt the Darlings.","He has more than two hands.","He was friends with Tinker Bell.","He won the fight with Peter in the end."],ans:"A",
+ exp:"Hook 抓了 Darling 家孩子，差點讓他們被鱷魚吃掉 → 他想傷害他們。(B) 他的一隻手被 Peter 打掉了；(D) 最後是 Peter 打敗 Hook。"},
+// ---- Test 8 ----
+{n:801,label:"Test 8 第 1 題",unit:U9,q:"Watch your ____ when you walk on the wet floor.",opts:["city","level","step","smile"],ans:"C",
+ exp:"Watch your step.＝小心腳步、走路小心。\n句意：走在濕地板上要小心腳步。"},
+{n:802,label:"Test 8 第 2 題",unit:U9,q:"Oscar ____ roses and lilies in his lovely garden.",opts:["opens","visits","closes","plants"],ans:"D",
+ exp:"plant＝種植。\n句意：Oscar 在他漂亮的花園裡種玫瑰和百合。"},
+{n:803,label:"Test 8 第 3 題",unit:U9,q:"When the bell rang, the teacher asked the students to stop writing and started ____ the tests.",opts:["collecting","agreeing","celebrating","thinking"],ans:"A",
+ exp:"collect＝收集、收（考卷）。鐘響、停筆 → 老師開始收考卷。start + V-ing＝開始做某事。"},
+{n:804,label:"Test 8 第 4 題",unit:U9,q:"Annie got up late, so she had to ____ to school.",opts:["play","swim","rush","hand"],ans:"C",
+ exp:"rush＝趕、衝（≈ run 很快地去）。起床晚了 → 只好趕去學校。"},
+{n:805,label:"Test 8 第 5 題",unit:U9,q:"I ____ the bedroom with my sister. We study and sleep in the same room.",opts:["end","begin","want","share"],ans:"D",
+ exp:"share A with B＝和 B 共用 A。後句說在同一間房讀書睡覺 → 我和姊妹共用房間。"},
+{n:806,label:"Test 8 第 6 題",unit:U9,q:"Nina is a ____ person. She always thinks of other people.",opts:["warm","fresh","mean","video"],ans:"A",
+ exp:"warm＝溫暖的、熱心的。總是替別人著想 → 溫暖的人。mean＝刻薄的，意思相反。"},
+{n:807,label:"Test 8 第 7 題",unit:U9,q:"I always buy fruits and vegetables from the ____ near my house.",opts:["heart","market","comic","chicken"],ans:"B",
+ exp:"market＝市場。買蔬果 → 在家附近的市場。"},
+{n:808,label:"Test 8 第 8 題（克漏字）",unit:U9,group:P8C,q:"第 (8) 格應填入：",opts:["in","through","at","without"],ans:"A",
+ exp:"in the past＝在過去、以前。think of Korea in the past＝想起以前的韓國。"},
+{n:809,label:"Test 8 第 9 題（克漏字）",unit:U9,group:P8C,q:"第 (9) 格應填入：",opts:["say","talk","call","tell"],ans:"C",
+ exp:"call + 受詞 + 名稱＝把…叫做…。They call this warm feeling \"Taiwan sensibility.\"＝他們把這種溫暖的感覺叫做「台灣感性」。"},
+{n:810,label:"Test 8 第 10 題（克漏字）",unit:U9,group:P8C,q:"第 (10) 格應填入：",opts:["delicious","friendly","possible","hungry"],ans:"B",
+ exp:"friendly locals＝友善的當地人，會對他們微笑。"},
+{n:811,label:"Test 8 第 11 題（克漏字）",unit:U9,group:P8C,q:"第 (11) 格應填入：",opts:["a box of","a mix of","a piece of","a kind of"],ans:"B",
+ exp:"a mix of A and B＝A 和 B 的混合。這種感覺是新與舊的混合（後面說有現代生活也有歷史傳統）。"},
+{n:812,label:"Test 8 第 12 題（克漏字）",unit:U9,group:P8C,q:"第 (12) 格應填入：",opts:["are full of","can't wait to","are careful of","can't get enough of"],ans:"D",
+ exp:"can't get enough of…＝對…永遠不嫌多、超愛。韓國人超愛這種感覺，因為能同時享受現代生活和歷史傳統。(B) can't wait to 後面要接原形動詞，不能接 it。"},
+{n:813,label:"Test 8 第 13 題",unit:U9,group:P8,q:"What is this reading mainly about?",opts:["A special plant.","An exercise.","A video game.","A popular pet."],ans:"C",
+ exp:"全文在介紹 Pikmin Bloom 這款電玩（video game）。"},
+{n:814,label:"Test 8 第 14 題",unit:U9,group:P8,q:"What makes Pikmin Bloom different from most other video games?",
+ opts:["It wants people to walk outside.","It has only one level.","It shows every store on your path.","It can only be played inside."],ans:"A",
+ exp:"大部分電玩讓人待在家；However, Pikmin Bloom…wants you to go outside（要你出門走路）。(B) 它有很多關卡（many levels）。"},
+{n:815,label:"Test 8 第 15 題",unit:U9,group:P8,q:"What is something Pikmin do NOT do?",
+ opts:["They grow bigger.","They move around.","They look for things.","They take photos of people."],ans:"D",
+ exp:"Pikmin 會長大（get big enough）、跟著你走（follow you）、找東西（find things like fruit）。拍照的是「你」和 Pikmin 一起拍（You can take photos with your Pikmin），不是 Pikmin 幫人拍照。"}
+  ]
+});
+})();
