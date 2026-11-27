@@ -16,21 +16,21 @@
   --bg:#f6f4ef; --card:#ffffff; --ink:#1d2321; --muted:#66706c; --line:#e2ded5;
   --brand:#1f6f5c; --brand-ink:#ffffff; --brand-soft:#e3f1ec;
   --ok:#1d7a3e; --ok-soft:#e2f4e7; --bad:#b3261e; --bad-soft:#fbe7e5; --warn-soft:#fff4d6; --warn-ink:#6b4e00;
-  --sel:#2b5fb4; --sel-soft:#e6eefb;
+  --sel:#2b5fb4; --sel-soft:#e6eefb; --hl:#ffe58a;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
     --bg:#141816; --card:#1d2220; --ink:#e9ecea; --muted:#9aa4a0; --line:#2f3633;
     --brand:#4fb394; --brand-ink:#0d1512; --brand-soft:#1f3a31;
     --ok:#6bd08c; --ok-soft:#1c3324; --bad:#ff8a80; --bad-soft:#3a1f1d; --warn-soft:#3a3218; --warn-ink:#f3d98b;
-    --sel:#8db4f5; --sel-soft:#1e2b44;
+    --sel:#8db4f5; --sel-soft:#1e2b44; --hl:#6b5a12;
   }
 }
 :root[data-theme="dark"]{
     --bg:#141816; --card:#1d2220; --ink:#e9ecea; --muted:#9aa4a0; --line:#2f3633;
     --brand:#4fb394; --brand-ink:#0d1512; --brand-soft:#1f3a31;
     --ok:#6bd08c; --ok-soft:#1c3324; --bad:#ff8a80; --bad-soft:#3a1f1d; --warn-soft:#3a3218; --warn-ink:#f3d98b;
-    --sel:#8db4f5; --sel-soft:#1e2b44;
+    --sel:#8db4f5; --sel-soft:#1e2b44; --hl:#6b5a12;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink)}
@@ -82,6 +82,17 @@ td:first-child{white-space:nowrap}
 .wlist .item{border-top:1px solid var(--line);padding:10px 0;font-size:15px}
 .wlist .item:first-child{border-top:0}
 .hidden{display:none!important}
+.notes{font-size:16.5px}
+.notes h3{font-size:17px;margin:16px 0 6px;color:var(--brand)}
+.notes h3:first-child{margin-top:0}
+.notes ul{margin:4px 0 8px;padding-left:20px}
+.notes li{margin:4px 0}
+.notes b{background:linear-gradient(transparent 58%, var(--hl) 58%)}
+.notes .r{color:var(--bad);font-weight:600}
+.notes th{border:1px solid var(--line);padding:6px 8px;background:var(--brand-soft);text-align:left;white-space:nowrap}
+.notes table{font-size:14.5px}
+.notes td{padding:6px}
+.tip{background:var(--brand-soft);border-radius:10px;padding:10px 12px;margin:10px 0;font-size:15.5px}
 .ansText{white-space:pre-wrap;background:var(--ok-soft);border:1.5px solid var(--ok);border-radius:12px;padding:12px;margin:8px 0;font-size:17px;line-height:1.7}
 .self{display:flex;gap:10px;margin-top:10px}
 .self .btn{margin:0}
@@ -104,11 +115,14 @@ td:first-child{white-space:nowrap}
 <script src="data/chinese-115-1-2.js"></script>
 <script src="data/english-abc-2026-09.js"></script>
 <script src="data/math-115-1-2.js"></script>
+<script src="data/biology-115-1-2.js"></script>
+<script src="data/geography-115-1-2.js"></script>
 
 <script>
 (function(){
 "use strict";
 var BANK = window.QUIZ_BANK || [];
+var NOTES = window.QUIZ_NOTES || [];
 var LETTERS = "ABCDE";
 var app = document.getElementById("app");
 var foot = document.getElementById("foot");
@@ -132,7 +146,9 @@ BANK.forEach(function(set){
     ALL.push(q);
   });
 });
-function subjects(){ var s=[]; ALL.forEach(function(q){ if(s.indexOf(q.subject)<0) s.push(q.subject); }); return s; }
+function subjects(){ var s=[]; ALL.forEach(function(q){ if(s.indexOf(q.subject)<0) s.push(q.subject); });
+  NOTES.forEach(function(n){ if(s.indexOf(n.subject)<0) s.push(n.subject); }); return s; }
+function notesOf(subj){ return NOTES.filter(function(n){ return n.subject===subj; }); }
 function unitsOf(subj){ var s=[];
   BANK.forEach(function(set){ if(set.subject===subj && set.units) set.units.forEach(function(u){ if(s.indexOf(u)<0) s.push(u); }); });
   ALL.forEach(function(q){ if(q.subject===subj && q.unit && s.indexOf(q.unit)<0) s.push(q.unit); }); return s; }
@@ -245,6 +261,8 @@ function home(){
   });
   h += '</div>';
   h += '<p class="sub" style="margin-top:14px">符合條件：'+p.length+' 題。答錯的題目會自動進錯題本，在「錯題複習」中連續答對 2 次才會移出。</p>';
+  var nts = notesOf(prefs.subject);
+  if(nts.length) h += '<button class="btn primary" id="goNotes">📒 重點整理（好讀好記版）</button>';
   h += '<button class="btn ghost" id="goAll"'+(p.length?'':' disabled')+'>📚 全部題目一覽（題目＋答案＋解析）</button>';
   h += '<button class="btn ghost" id="goStudy"'+(p.length?'':' disabled')+'>📖 一題一題複習</button>';
   h += '<button class="btn ghost" id="goBook"'+(book.length?'':' disabled')+'>錯題複習（'+book.length+' 題）</button>';
@@ -261,6 +279,7 @@ function home(){
     var u=b.dataset.unit, i=prefs.units.indexOf(u); if(i>=0) prefs.units.splice(i,1); else prefs.units.push(u); savePrefs(); home(); }; });
   app.querySelectorAll("[data-type]").forEach(function(b){ b.onclick=function(){ prefs.type=b.dataset.type; savePrefs(); home(); }; });
   app.querySelectorAll("[data-count]").forEach(function(b){ b.onclick=function(){ prefs.count=+b.dataset.count; savePrefs(); home(); }; });
+  if(nts.length) document.getElementById("goNotes").onclick=function(){ notesPage(nts); };
   document.getElementById("goAll").onclick=function(){ overview(p); };
   document.getElementById("goStudy").onclick=function(){ studyStart(p); };
   document.getElementById("goBook").onclick=function(){ start(shuffle(book), "review"); };
@@ -491,6 +510,28 @@ function overview(list){
     bk.onclick = function(){ var rr=rec(q); rr.inBook=!rr.inBook; if(rr.inBook) rr.streak=0; save();
       bk.textContent = rr.inBook ? '★ 錯題本' : '☆ 加入錯題本'; };
   });
+}
+
+// ---------- NOTES (重點整理) ----------
+function notesPage(nts){
+  var chs = []; nts.forEach(function(n){ n.chapters.forEach(function(c){ chs.push(c); }); });
+  var h = '<div class="stick top"><button class="link" id="quit">← 回首頁</button><span class="sub">'+esc(prefs.subject)+' 重點整理</span></div>';
+  h += '<h1>'+esc(prefs.subject)+'・重點整理</h1>';
+  nts.forEach(function(n){ if(n.intro) h += '<p class="sub">'+esc(n.intro)+'</p>'; });
+  if(chs.length>1){
+    h += '<p class="sub" style="margin:4px 0">跳到章節：</p><div class="chips">';
+    chs.forEach(function(c,k){ h += '<button class="chip" data-jump="n'+k+'">'+esc(c.title)+'</button>'; });
+    h += '</div>';
+  }
+  chs.forEach(function(c,k){
+    h += '<h2 id="n'+k+'" style="scroll-margin-top:56px;color:var(--ink);font-size:20px">'+esc(c.title)+'</h2><div class="card notes">'+c.html+'</div>';
+  });
+  h += '<p class="sub" style="text-align:center">讀完可以回首頁，用「開始亂數練習」做記憶卡自我測驗。</p>';
+  app.innerHTML = h; window.scrollTo(0,0);
+  setFoot("⬆ 回到頂端", function(){ window.scrollTo(0,0); });
+  document.getElementById("quit").onclick = home;
+  app.querySelectorAll("[data-jump]").forEach(function(b){ b.onclick=function(){
+    var el=document.getElementById(b.dataset.jump); if(el) el.scrollIntoView({behavior:"smooth"}); }; });
 }
 
 home();

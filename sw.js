@@ -1,5 +1,5 @@
 // 離線快取。更新題庫或新增科目時：把檔名加進 FILES，並把 VERSION 數字 +1
-var VERSION = "v6";
+var VERSION = "v7";
 var FILES = [
   "./",
   "index.html",
@@ -10,6 +10,8 @@ var FILES = [
   "data/chinese-115-1-2.js",
   "data/english-abc-2026-09.js",
   "data/math-115-1-2.js",
+  "data/biology-115-1-2.js",
+  "data/geography-115-1-2.js",
   "img/q15.png",
   "img/q51.png"
 ];
