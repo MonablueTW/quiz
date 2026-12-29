@@ -1,0 +1,637 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>段考刷題本</title>
+<meta name="description" content="分科亂數練習、錯題本、詳解，可離線使用">
+<meta name="theme-color" content="#1f6f5c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="刷題本">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
+<style>
+:root{
+  --bg:#f6f4ef; --card:#ffffff; --ink:#1d2321; --muted:#66706c; --line:#e2ded5;
+  --brand:#1f6f5c; --brand-ink:#ffffff; --brand-soft:#e3f1ec;
+  --ok:#1d7a3e; --ok-soft:#e2f4e7; --bad:#b3261e; --bad-soft:#fbe7e5; --warn-soft:#fff4d6; --warn-ink:#6b4e00;
+  --sel:#2b5fb4; --sel-soft:#e6eefb; --hl:#ffe58a;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#141816; --card:#1d2220; --ink:#e9ecea; --muted:#9aa4a0; --line:#2f3633;
+    --brand:#4fb394; --brand-ink:#0d1512; --brand-soft:#1f3a31;
+    --ok:#6bd08c; --ok-soft:#1c3324; --bad:#ff8a80; --bad-soft:#3a1f1d; --warn-soft:#3a3218; --warn-ink:#f3d98b;
+    --sel:#8db4f5; --sel-soft:#1e2b44; --hl:#6b5a12;
+  }
+}
+:root[data-theme="dark"]{
+    --bg:#141816; --card:#1d2220; --ink:#e9ecea; --muted:#9aa4a0; --line:#2f3633;
+    --brand:#4fb394; --brand-ink:#0d1512; --brand-soft:#1f3a31;
+    --ok:#6bd08c; --ok-soft:#1c3324; --bad:#ff8a80; --bad-soft:#3a1f1d; --warn-soft:#3a3218; --warn-ink:#f3d98b;
+    --sel:#8db4f5; --sel-soft:#1e2b44; --hl:#6b5a12;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font-family:-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;font-size:17px;line-height:1.65;
+  padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.wrap{max-width:640px;margin:0 auto;padding:16px 16px 120px}
+h1{font-size:24px;margin:8px 0 2px}
+h2{font-size:17px;margin:22px 0 8px;color:var(--muted);font-weight:600}
+.sub{color:var(--muted);font-size:14px;margin:0 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font-size:16px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+.btn{display:block;width:100%;border:0;border-radius:12px;padding:15px;font-size:18px;font-weight:600;cursor:pointer;margin-top:10px}
+.btn.primary{background:var(--brand);color:var(--brand-ink)}
+.btn.ghost{background:transparent;color:var(--brand);border:1.5px solid var(--brand)}
+.btn:disabled,.chip:disabled{opacity:.4}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.stat b{display:block;font-size:22px}
+.stat span{font-size:13px;color:var(--muted)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.link{background:none;border:0;color:var(--brand);font-size:16px;padding:6px 0;cursor:pointer}
+.bar{height:6px;background:var(--line);border-radius:9px;overflow:hidden;margin:8px 0 4px}
+.bar i{display:block;height:100%;background:var(--brand)}
+.tag{display:inline-block;font-size:13px;padding:1px 8px;border-radius:6px;background:var(--brand-soft);color:var(--brand);margin-right:6px}
+.qtext{white-space:pre-wrap;margin:8px 0}
+.ctx{white-space:pre-wrap;background:var(--bg);border-radius:10px;padding:10px 12px;font-size:15.5px;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:8px 0}
+td{border:1px solid var(--line);padding:6px 8px;vertical-align:top}
+td:first-child{white-space:nowrap}
+.tbl{overflow-x:auto}
+.qimg{display:block;max-width:100%;margin:8px auto;border-radius:8px;background:#fff}
+.opt{display:flex;gap:10px;width:100%;text-align:left;background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:12px;padding:12px;margin:8px 0;font-size:16.5px;line-height:1.55;cursor:pointer}
+.opt .k{flex:0 0 28px;height:28px;border-radius:50%;border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px}
+.opt.sel{border-color:var(--sel);background:var(--sel-soft)}
+.opt.sel .k{background:var(--sel);color:#fff;border-color:var(--sel)}
+.opt.right{border-color:var(--ok);background:var(--ok-soft)}
+.opt.right .k{background:var(--ok);color:#fff;border-color:var(--ok)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.opt.wrong .k{background:var(--bad);color:#fff;border-color:var(--bad)}
+.verdict{font-size:20px;font-weight:700;margin:4px 0}
+.verdict.ok{color:var(--ok)} .verdict.bad{color:var(--bad)}
+.note{background:var(--warn-soft);color:var(--warn-ink);border-radius:10px;padding:10px 12px;font-size:15px;margin:8px 0}
+.exp{font-size:16px;white-space:pre-wrap}
+.foot{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:8px 16px calc(10px + env(safe-area-inset-bottom))}
+.foot .in{max-width:640px;margin:0 auto}
+.foot .btn{margin:0}
+.hint{font-size:14px;color:var(--muted);background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:12px}
+.wlist .item{border-top:1px solid var(--line);padding:10px 0;font-size:15px}
+.wlist .item:first-child{border-top:0}
+.hidden{display:none!important}
+.notes{font-size:16.5px}
+.notes h3{font-size:17px;margin:16px 0 6px;color:var(--brand)}
+.notes h3:first-child{margin-top:0}
+.notes ul{margin:4px 0 8px;padding-left:20px}
+.notes li{margin:4px 0}
+.notes b{background:linear-gradient(transparent 58%, var(--hl) 58%)}
+.notes .r{color:var(--bad);font-weight:600}
+.notes th{border:1px solid var(--line);padding:6px 8px;background:var(--brand-soft);text-align:left;white-space:nowrap}
+.notes table{font-size:14.5px}
+.notes td{padding:6px}
+.tip{background:var(--brand-soft);border-radius:10px;padding:10px 12px;margin:10px 0;font-size:15.5px}
+.ansText{white-space:pre-wrap;background:var(--ok-soft);border:1.5px solid var(--ok);border-radius:12px;padding:12px;margin:8px 0;font-size:17px;line-height:1.7}
+.self{display:flex;gap:10px;margin-top:10px}
+.self .btn{margin:0}
+.btn.okb{background:var(--ok);color:#fff}
+.btn.badb{background:var(--bad);color:#fff}
+.stick{position:-webkit-sticky;position:sticky;top:0;z-index:5;background:var(--bg);margin:0 -16px;padding:8px 16px;border-bottom:1px solid var(--line)}
+.showBtn{display:none}
+.hideAns .showBtn{display:block}
+.hideAns .ansPart{display:none}
+.hideAns .opt.right{border-color:var(--line);background:var(--card)}
+.hideAns .opt.right .k{background:transparent;color:var(--ink);border-color:var(--line)}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div class="foot hidden" id="foot"><div class="in"><button class="btn primary" id="footBtn"></button></div></div>
+
+<!-- 題庫已加密在 data.enc，輸入密碼後才會解開（見 tools/vault.py） -->
+
+<script>
+function startApp(){
+"use strict";
+var BANK = window.QUIZ_BANK || [];
+var NOTES = window.QUIZ_NOTES || [];
+var LETTERS = "ABCDE";
+var app = document.getElementById("app");
+var foot = document.getElementById("foot");
+var footBtn = document.getElementById("footBtn");
+
+// ---------- storage (safe) ----------
+var STORE_KEY = "quiz-progress-v1";
+function load(){ try{ return JSON.parse(localStorage.getItem(STORE_KEY)) || {}; }catch(e){ return {}; } }
+var DB = load();
+DB.q = DB.q || {};      // per question: {seen, correct, wrong, streak, inBook}
+DB.prefs = DB.prefs || {};
+function save(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(DB)); }catch(e){} }
+
+// ---------- build question list ----------
+var ALL = [];
+BANK.forEach(function(set){
+  set.questions.forEach(function(q){
+    q.subject = set.subject; q.set = set.set;
+    q.id = set.subject + "|" + set.set + "|" + q.n;
+    q.type = q.type || (q.ans.length > 1 ? "multi" : "single");
+    ALL.push(q);
+  });
+});
+function subjects(){ var s=[]; ALL.forEach(function(q){ if(s.indexOf(q.subject)<0) s.push(q.subject); });
+  NOTES.forEach(function(n){ if(s.indexOf(n.subject)<0) s.push(n.subject); }); return s; }
+function notesOf(subj){ return NOTES.filter(function(n){ return n.subject===subj; }); }
+function unitsOf(subj){ var s=[];
+  BANK.forEach(function(set){ if(set.subject===subj && set.units) set.units.forEach(function(u){ if(s.indexOf(u)<0) s.push(u); }); });
+  ALL.forEach(function(q){ if(q.subject===subj && q.unit && s.indexOf(q.unit)<0) s.push(q.unit); }); return s; }
+function rec(q){ return DB.q[q.id] || (DB.q[q.id] = {seen:0, correct:0, wrong:0, streak:0, inBook:false}); }
+
+var prefs = {
+  subject: DB.prefs.subject && subjects().indexOf(DB.prefs.subject)>=0 ? DB.prefs.subject : subjects()[0],
+  units: DB.prefs.units || [],     // empty = all
+  type: DB.prefs.type || "all",
+  count: DB.prefs.count || 10
+};
+function savePrefs(){ DB.prefs = prefs; save(); }
+
+function pool(){
+  return ALL.filter(function(q){
+    if(q.subject !== prefs.subject) return false;
+    if(prefs.units.length && prefs.units.indexOf(q.unit) < 0) return false;
+    if(prefs.type !== "all" && q.type !== prefs.type) return false;
+    return true;
+  });
+}
+function shuffle(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+
+// 亂數抽題：沒做過的、常錯的題目比較容易被抽到
+function pickWeighted(list, n){
+  var items = list.map(function(q){
+    var r = DB.q[q.id]; var w = 1;
+    if(!r || !r.seen) w = 2;
+    else { w = 1 + r.wrong*1.5 - Math.min(r.streak,3)*0.25; if(r.inBook) w += 2; }
+    w = Math.max(w, 0.3);
+    return {q:q, key: Math.pow(Math.random(), 1/w)};
+  });
+  items.sort(function(a,b){ return b.key - a.key; });
+  return items.slice(0, n).map(function(x){ return x.q; });
+}
+
+var TYPE_NAME = {single:"單選", multi:"多選", card:"問答"};
+function qName(q){ return q.label || ("第 "+q.n+" 題"); }
+function ansShort(q){ return q.type==="card" ? "" : "（答案 "+q.ans+"）"; }
+function ansHTML(q){
+  if(q.type==="card") return '<div style="margin-top:8px"><b>答案</b></div><div class="ansText">'+esc(q.a)+'</div>';
+  return '<div style="margin-top:6px">正確答案：<b>'+q.ans.split("").join("、")+'</b></div>';
+}
+function optsHTML(q, mark){
+  return (q.opts||[]).map(function(o,k){ var L=LETTERS[k];
+    return '<div class="opt'+(mark && q.ans.indexOf(L)>=0?' right':'')+'" data-k="'+L+'" style="cursor:default"><span class="k">'+L+'</span><span>'+esc(o)+'</span></div>'; }).join('');
+}
+function record(q, ok){
+  var r = rec(q); r.seen++;
+  if(ok){ r.correct++; r.streak++; S.right++; if(r.inBook && S.mode==="review" && r.streak>=2) r.inBook=false; }
+  else { r.wrong++; r.streak=0; r.inBook=true; S.wrongs.push(q); }
+  save(); return r;
+}
+function reviewMsg(ok, r){
+  if(S.mode==="review" && ok && r.inBook) return '<p class="sub">再答對 1 次就會移出錯題本。</p>';
+  if(S.mode==="review" && ok && !r.inBook) return '<p class="sub">已移出錯題本 👍</p>';
+  return '';
+}
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+function setFoot(label, fn, disabled){
+  if(!label){ foot.classList.add("hidden"); return; }
+  foot.classList.remove("hidden"); footBtn.textContent = label; footBtn.onclick = fn; footBtn.disabled = !!disabled;
+}
+
+// ---------- HOME ----------
+function home(){
+  setFoot(null);
+  var subjAll0 = ALL.filter(function(q){ return q.subject===prefs.subject; });
+  if(prefs.type!=="all" && !subjAll0.some(function(q){ return q.type===prefs.type; })){ prefs.type="all"; savePrefs(); }
+  var p = pool();
+  var subjAll = ALL.filter(function(q){ return q.subject===prefs.subject; });
+  var book = subjAll.filter(function(q){ return DB.q[q.id] && DB.q[q.id].inBook; });
+  var seen=0, cor=0, tot=0;
+  subjAll.forEach(function(q){ var r=DB.q[q.id]; if(r && r.seen){ seen++; cor+=r.correct; tot+=r.correct+r.wrong; } });
+  var rate = tot ? Math.round(cor*100/tot)+"%" : "—";
+  var standalone = window.navigator.standalone || (window.matchMedia && matchMedia("(display-mode: standalone)").matches);
+
+  var h = "";
+  h += '<h1>段考刷題本</h1><p class="sub">分科亂數練習・錯題本・詳解・可離線</p>';
+  if(!standalone){
+    h += '<div class="hint">📱 iPhone 用法：用 Safari 打開本頁 → 點下方「分享」按鈕 → 選「加入主畫面」。之後從桌面圖示打開，沒有網路也能練習。</div>';
+  }
+  h += '<h2>科目</h2><div class="chips">';
+  subjects().forEach(function(s){ h += '<button class="chip" data-subj="'+esc(s)+'" aria-pressed="'+(s===prefs.subject)+'">'+esc(s)+'</button>'; });
+  h += '</div>';
+
+  h += '<div class="card stats">'
+     + '<div class="stat"><b>'+seen+'/'+subjAll.length+'</b><span>做過的題目</span></div>'
+     + '<div class="stat"><b>'+rate+'</b><span>答對率</span></div>'
+     + '<div class="stat"><b>'+book.length+'</b><span>錯題本</span></div></div>';
+
+  var units = unitsOf(prefs.subject);
+  if(units.length > 1){
+    h += '<h2>單元（可複選，不選＝全部）</h2><div class="chips">';
+    units.forEach(function(u){
+      var c = subjAll.filter(function(q){return q.unit===u;}).length;
+      h += '<button class="chip" data-unit="'+esc(u)+'" aria-pressed="'+(prefs.units.indexOf(u)>=0)+'">'+esc(u)+' '+c+'</button>';
+    });
+    h += '</div>';
+  }
+  h += '<h2>題型</h2><div class="chips">';
+  var tps = [["all","全部"]];
+  ["single","multi","card"].forEach(function(t){ if(subjAll.some(function(q){return q.type===t;})) tps.push([t, TYPE_NAME[t]]); });
+  tps.forEach(function(t){
+    h += '<button class="chip" data-type="'+t[0]+'" aria-pressed="'+(prefs.type===t[0])+'">'+t[1]+'</button>';
+  });
+  h += '</div><h2>每回題數</h2><div class="chips">';
+  [10,20,30,0].forEach(function(n){
+    h += '<button class="chip" data-count="'+n+'" aria-pressed="'+(prefs.count===n)+'">'+(n||"全部")+'</button>';
+  });
+  h += '</div>';
+  h += '<p class="sub" style="margin-top:14px">符合條件：'+p.length+' 題。答錯的題目會自動進錯題本，在「錯題複習」中連續答對 2 次才會移出。</p>';
+  var nts = notesOf(prefs.subject);
+  if(nts.length) h += '<button class="btn primary" id="goNotes">📒 重點整理（好讀好記版）</button>';
+  h += '<button class="btn ghost" id="goAll"'+(p.length?'':' disabled')+'>📚 全部題目一覽（題目＋答案＋解析）</button>';
+  h += '<button class="btn ghost" id="goStudy"'+(p.length?'':' disabled')+'>📖 一題一題複習</button>';
+  h += '<button class="btn ghost" id="goBook"'+(book.length?'':' disabled')+'>錯題複習（'+book.length+' 題）</button>';
+  h += '<button class="btn ghost" id="goList"'+(book.length?'':' disabled')+'>看錯題本清單</button>';
+  h += '<p style="text-align:center;margin-top:24px"><button class="link" id="lock" style="color:var(--muted);font-size:14px">🔒 登出（下次要重新輸入密碼）</button></p>';
+  h += '<p style="text-align:center;margin-top:8px"><button class="link" id="reset" style="color:var(--muted);font-size:14px">清除「'+esc(prefs.subject)+'」的作答紀錄</button></p>';
+  app.innerHTML = h;
+  setFoot(p.length ? "開始亂數練習" : "沒有符合條件的題目", function(){
+    var n = prefs.count || p.length;
+    start(pickWeighted(p, Math.min(n, p.length)), "practice");
+  }, !p.length);
+
+  app.querySelectorAll("[data-subj]").forEach(function(b){ b.onclick=function(){ prefs.subject=b.dataset.subj; prefs.units=[]; savePrefs(); home(); }; });
+  app.querySelectorAll("[data-unit]").forEach(function(b){ b.onclick=function(){
+    var u=b.dataset.unit, i=prefs.units.indexOf(u); if(i>=0) prefs.units.splice(i,1); else prefs.units.push(u); savePrefs(); home(); }; });
+  app.querySelectorAll("[data-type]").forEach(function(b){ b.onclick=function(){ prefs.type=b.dataset.type; savePrefs(); home(); }; });
+  app.querySelectorAll("[data-count]").forEach(function(b){ b.onclick=function(){ prefs.count=+b.dataset.count; savePrefs(); home(); }; });
+  if(nts.length) document.getElementById("goNotes").onclick=function(){ notesPage(nts); };
+  document.getElementById("goAll").onclick=function(){ overview(p); };
+  document.getElementById("goStudy").onclick=function(){ studyStart(p); };
+  document.getElementById("goBook").onclick=function(){ start(shuffle(book), "review"); };
+  document.getElementById("goList").onclick=function(){ bookList(book); };
+  document.getElementById("lock").onclick=function(){
+    if(!confirm("登出後，下次打開要重新輸入密碼。確定登出？")) return;
+    try{ localStorage.removeItem("quiz-pw"); }catch(e){}
+    location.reload();
+  };
+  document.getElementById("reset").onclick=function(){
+    if(!confirm("確定清除「"+prefs.subject+"」的作答紀錄與錯題本？")) return;
+    subjAll.forEach(function(q){ delete DB.q[q.id]; }); save(); home();
+  };
+  window.scrollTo(0,0);
+}
+
+// ---------- QUIZ ----------
+var S = null; // session
+function start(list, mode){ S = {list:list, mode:mode, i:0, right:0, wrongs:[]}; show(); }
+
+function qBody(q){
+  var h = '';
+  if(q.group) h += '<div class="ctx">'+esc(q.group)+'</div>';
+  if(q.q0) h += '<div class="qtext">'+esc(q.q0)+'</div>';
+  if(q.q2){
+    h += '<div class="qtext">'+esc(q.q)+'</div>' + tbl(q.table) + '<div class="qtext">'+esc(q.q2)+'</div>';
+  } else {
+    if(q.table) h += tbl(q.table);
+    if(q.img) h += '<img class="qimg" src="'+((window.QUIZ_IMG||{})[q.img]||q.img)+'" alt="題目附圖">';
+    h += '<div class="qtext">'+esc(q.q)+'</div>';
+  }
+  return h;
+}
+function tbl(t){
+  if(!t) return '';
+  return '<div class="tbl"><table>'+t.map(function(r){ return '<tr>'+r.map(function(c){return '<td>'+esc(c)+'</td>';}).join('')+'</tr>'; }).join('')+'</table></div>';
+}
+
+function show(){
+  var q = S.list[S.i];
+  S.sel = []; S.done = false;
+  var h = '<div class="top"><button class="link" id="quit">← 回首頁</button><span class="sub">'+(S.mode==="review"?"錯題複習　":"")+(S.i+1)+' / '+S.list.length+'</span></div>';
+  h += '<div class="bar"><i style="width:'+(S.i*100/S.list.length)+'%"></i></div>';
+  h += '<div class="card">';
+  h += '<span class="tag">'+esc(q.subject)+'</span><span class="tag">'+esc(q.unit||"")+'</span><span class="tag">'+TYPE_NAME[q.type]+'</span><span class="sub">'+esc(qName(q))+'</span>';
+  h += qBody(q);
+  if(q.type==="card"){
+    h += '<p class="sub">先在紙上算算看或想一想，再按「看答案」，自己判斷對錯。</p><div id="fb"></div></div>';
+    app.innerHTML = h; window.scrollTo(0,0);
+    document.getElementById("quit").onclick = function(){ if(S.i===0 || confirm("離開這回練習？已作答的紀錄會保留。")) home(); };
+    setFoot("看答案", function(){
+      var fb = document.getElementById("fb");
+      fb.innerHTML = ansHTML(q) + (q.exp ? '<p class="exp"><b>詳解</b>　'+esc(q.exp)+'</p>' : '')
+        + '<div class="self"><button class="btn okb" id="selfOk">✓ 我答對了</button><button class="btn badb" id="selfBad">✗ 我答錯了</button></div>';
+      setFoot(null);
+      function done(ok){
+        var r = record(q, ok);
+        fb.querySelector(".self").outerHTML = '<div class="verdict '+(ok?'ok':'bad')+'">'+(ok?'✓ 答對了':'✗ 答錯了，已加入錯題本')+'</div>'+reviewMsg(ok, r);
+        setFoot(S.i+1<S.list.length ? "下一題" : "看結果", next);
+      }
+      document.getElementById("selfOk").onclick = function(){ done(true); };
+      document.getElementById("selfBad").onclick = function(){ done(false); };
+    });
+    return;
+  }
+  h += '<div id="opts">';
+  q.opts.forEach(function(o,k){
+    h += '<button class="opt" data-k="'+LETTERS[k]+'"><span class="k">'+LETTERS[k]+'</span><span>'+esc(o)+'</span></button>';
+  });
+  h += '</div>';
+  if(q.type==="multi") h += '<p class="sub">多選題：可選多個，全部選對才算對。</p>';
+  h += '<div id="fb"></div></div>';
+  app.innerHTML = h;
+  window.scrollTo(0,0);
+  document.getElementById("quit").onclick = function(){ if(S.i===0 || confirm("離開這回練習？已作答的紀錄會保留。")) home(); };
+  app.querySelectorAll(".opt").forEach(function(b){
+    b.onclick = function(){
+      if(S.done) return;
+      var k = b.dataset.k;
+      if(q.type==="multi"){ var i=S.sel.indexOf(k); if(i>=0) S.sel.splice(i,1); else S.sel.push(k); }
+      else S.sel = [k];
+      app.querySelectorAll(".opt").forEach(function(x){ x.classList.toggle("sel", S.sel.indexOf(x.dataset.k)>=0); });
+      setFoot("確認答案", check, !S.sel.length);
+    };
+  });
+  setFoot("確認答案", check, true);
+}
+
+function check(){
+  var q = S.list[S.i];
+  S.done = true;
+  var mine = S.sel.slice().sort().join("");
+  var ok = mine === q.ans;
+  var r = record(q, ok);
+  app.querySelectorAll(".opt").forEach(function(x){
+    var k=x.dataset.k; x.classList.remove("sel");
+    if(q.ans.indexOf(k)>=0) x.classList.add("right");
+    else if(S.sel.indexOf(k)>=0) x.classList.add("wrong");
+  });
+  var h = '<div class="verdict '+(ok?'ok':'bad')+'">'+(ok?'✓ 答對了':'✗ 答錯了')+'</div>';
+  h += '<div>正確答案：<b>'+q.ans.split("").join("、")+'</b>'+(ok?'':'　你的答案：'+(mine.split("").join("、")||"—"))+'</div>';
+  if(q.note) h += '<div class="note">'+esc(q.note)+'</div>';
+  if(q.exp) h += '<p class="exp"><b>詳解</b>　'+esc(q.exp)+'</p>';
+  h += reviewMsg(ok, r);
+  document.getElementById("fb").innerHTML = h;
+  setFoot(S.i+1<S.list.length ? "下一題" : "看結果", next);
+}
+function next(){ S.i++; if(S.i<S.list.length) show(); else result(); }
+
+function result(){
+  var n=S.list.length, pct=Math.round(S.right*100/n);
+  var h = '<h1>這回成績</h1>';
+  h += '<div class="card stats"><div class="stat"><b>'+S.right+'/'+n+'</b><span>答對</span></div><div class="stat"><b>'+pct+'%</b><span>答對率</span></div><div class="stat"><b>'+S.wrongs.length+'</b><span>答錯</span></div></div>';
+  if(S.wrongs.length){
+    h += '<h2>這回答錯的題目</h2><div class="card wlist">';
+    S.wrongs.forEach(function(q){ h += '<div class="item"><b>'+esc(qName(q))+'</b>'+ansShort(q)+' '+esc((q.q.length>40?q.q.slice(0,40)+"…":q.q))+'</div>'; });
+    h += '</div><button class="btn ghost" id="redo">馬上重做這幾題</button>';
+  } else h += '<p>全對，太強了！🎉</p>';
+  app.innerHTML = h; window.scrollTo(0,0);
+  var w = S.wrongs.slice();
+  if(w.length) document.getElementById("redo").onclick=function(){ start(shuffle(w), "review"); };
+  setFoot("回首頁", home);
+}
+
+function bookList(book){
+  var h = '<div class="top"><button class="link" id="back">← 回首頁</button></div><h1>錯題本</h1><p class="sub">共 '+book.length+' 題，依答錯次數排序</p><div class="card wlist">';
+  book.slice().sort(function(a,b){ return DB.q[b.id].wrong - DB.q[a.id].wrong; }).forEach(function(q){
+    var r=DB.q[q.id];
+    h += '<div class="item"><b>'+esc(qName(q))+'</b>　<span class="sub">錯 '+r.wrong+' 次'+ansShort(q)+'</span><br>'+esc(q.q.length>60?q.q.slice(0,60)+"…":q.q)+'</div>';
+  });
+  h += '</div>';
+  app.innerHTML = h; window.scrollTo(0,0);
+  document.getElementById("back").onclick = home;
+  setFoot("開始錯題複習", function(){ start(shuffle(book), "review"); });
+}
+
+// ---------- STUDY (先行複習) ----------
+var T = null;
+function studyKey(){ return prefs.subject+"|"+prefs.units.slice().sort().join(",")+"|"+prefs.type; }
+function studyStart(list){
+  list = list.slice().sort(function(a,b){ return a.set===b.set ? a.n-b.n : (a.set<b.set?-1:1); });
+  var pos = (DB.prefs.studyPos||{})[studyKey()], i = 0;
+  list.forEach(function(q,k){ if(q.id===pos) i=k; });
+  T = {list:list, i:i, hide: !!DB.prefs.studyHide};
+  study();
+}
+function study(){
+  var q = T.list[T.i], r = DB.q[q.id], inBook = !!(r && r.inBook);
+  DB.prefs.studyPos = DB.prefs.studyPos || {}; DB.prefs.studyPos[studyKey()] = q.id; save();
+  T.shown = !T.hide;
+  var h = '<div class="top"><button class="link" id="quit">← 回首頁</button><span class="sub">先行複習　'+(T.i+1)+' / '+T.list.length+'</span></div>';
+  h += '<div class="bar"><i style="width:'+((T.i+1)*100/T.list.length)+'%"></i></div>';
+  h += '<div class="chips" style="margin:8px 0"><button class="chip" id="hideTg" aria-pressed="'+T.hide+'">🙈 先遮住答案</button>'
+     + '<button class="chip" id="bookTg" aria-pressed="'+inBook+'">'+(inBook?'★ 已在錯題本':'☆ 不熟，加入錯題本')+'</button></div>';
+  h += '<div class="card">';
+  h += '<span class="tag">'+esc(q.unit||"")+'</span><span class="tag">'+TYPE_NAME[q.type]+'</span><span class="sub">'+esc(qName(q))+'</span>';
+  h += qBody(q);
+  h += optsHTML(q, false);
+  h += '<div id="ansBox"></div></div>';
+  h += '<div class="chips" style="justify-content:space-between;margin-top:4px"><button class="chip" id="prev"'+(T.i?'':' disabled')+'>← 上一題</button>'
+     + '<button class="chip" id="toPractice">用這些題目練習 →</button></div>';
+  app.innerHTML = h; window.scrollTo(0,0);
+  if(T.shown) reveal();
+  else setFoot("看答案", function(){ T.shown=true; reveal(); });
+  document.getElementById("quit").onclick = home;
+  document.getElementById("prev").onclick = function(){ if(T.i){ T.i--; study(); } };
+  document.getElementById("hideTg").onclick = function(){ T.hide=!T.hide; DB.prefs.studyHide=T.hide; save(); study(); };
+  document.getElementById("bookTg").onclick = function(){
+    var rr = rec(q); rr.inBook = !rr.inBook; if(rr.inBook) rr.streak = 0; save(); study();
+  };
+  document.getElementById("toPractice").onclick = function(){ start(shuffle(T.list), "practice"); };
+}
+function reveal(){
+  var q = T.list[T.i];
+  if(q.type!=="card") app.querySelectorAll(".opt").forEach(function(x){ if(q.ans.indexOf(x.dataset.k)>=0) x.classList.add("right"); });
+  var h = ansHTML(q);
+  if(q.note) h += '<div class="note">'+esc(q.note)+'</div>';
+  if(q.exp) h += '<p class="exp"><b>詳解</b>　'+esc(q.exp)+'</p>';
+  document.getElementById("ansBox").innerHTML = h;
+  if(T.i+1 < T.list.length) setFoot("下一題", function(){ T.i++; study(); });
+  else setFoot("複習完了，回首頁", function(){ DB.prefs.studyPos[studyKey()] = null; save(); home(); });
+}
+
+// ---------- OVERVIEW (全部題目一覽) ----------
+function overview(list){
+  setFoot(null);
+  var units = unitsOf(prefs.subject);
+  list = list.slice().sort(function(a,b){
+    var ua = units.indexOf(a.unit), ub = units.indexOf(b.unit);
+    if(ua!==ub) return ua-ub;
+    return a.set===b.set ? a.n-b.n : (a.set<b.set?-1:1);
+  });
+  var hide = !!DB.prefs.ovHide;
+  var used = units.filter(function(u){ return list.some(function(q){ return q.unit===u; }); });
+  var h = '<div class="stick top"><button class="link" id="quit">← 回首頁</button>'
+     + '<button class="chip" id="hideTg" aria-pressed="'+hide+'">'+(hide?'🙈 答案已遮住':'👀 答案顯示中')+'</button></div>';
+  h += '<h1>全部題目一覽</h1><p class="sub">'+esc(prefs.subject)+'・共 '+list.length+' 題・上方按鈕可隨時切換遮住／顯示答案</p>';
+  if(used.length>1){
+    h += '<p class="sub" style="margin:4px 0">跳到單元：</p><div class="chips">';
+    used.forEach(function(u,k){ h += '<button class="chip" data-jump="u'+k+'">'+esc(u)+'</button>'; });
+    h += '</div>';
+  }
+  var cur = null;
+  list.forEach(function(q, idx){
+    if(q.unit!==cur){ cur=q.unit; h += '<h2 id="u'+used.indexOf(cur)+'" style="scroll-margin-top:12px">'+esc(cur||"")+'</h2>'; }
+    var r = DB.q[q.id], inBook = !!(r && r.inBook);
+    h += '<div class="card ov'+(hide?' hideAns':'')+'" data-i="'+idx+'">';
+    h += '<div class="top"><span><span class="tag">'+TYPE_NAME[q.type]+'</span><span class="sub">'+esc(qName(q))+'</span></span>'
+       + '<button class="link bk" style="font-size:14px">'+(inBook?'★ 錯題本':'☆ 加入錯題本')+'</button></div>';
+    h += qBody(q);
+    h += optsHTML(q, true);
+    h += '<button class="btn ghost showBtn" style="padding:10px;font-size:16px">看答案</button>';
+    h += '<div class="ansPart">'+ansHTML(q);
+    if(q.note) h += '<div class="note">'+esc(q.note)+'</div>';
+    if(q.exp) h += '<p class="exp"><b>詳解</b>　'+esc(q.exp)+'</p>';
+    h += '</div></div>';
+  });
+  app.innerHTML = h; window.scrollTo(0,0);
+  setFoot("⬆ 回到頂端", function(){ window.scrollTo(0,0); });
+  document.getElementById("quit").onclick = home;
+  document.getElementById("hideTg").onclick = function(){
+    DB.prefs.ovHide = !hide; save(); hide = !hide;
+    this.setAttribute("aria-pressed", hide);
+    this.textContent = hide ? '🙈 答案已遮住' : '👀 答案顯示中';
+    app.querySelectorAll(".ov").forEach(function(c){ c.classList.toggle("hideAns", hide); });
+  };
+  app.querySelectorAll("[data-jump]").forEach(function(b){ b.onclick=function(){
+    var el=document.getElementById(b.dataset.jump); if(el) el.scrollIntoView({behavior:"smooth"}); }; });
+  app.querySelectorAll(".ov").forEach(function(c){
+    var q = list[+c.dataset.i];
+    c.querySelector(".showBtn").onclick = function(){ c.classList.remove("hideAns"); };
+    var bk = c.querySelector(".bk");
+    bk.onclick = function(){ var rr=rec(q); rr.inBook=!rr.inBook; if(rr.inBook) rr.streak=0; save();
+      bk.textContent = rr.inBook ? '★ 錯題本' : '☆ 加入錯題本'; };
+  });
+}
+
+// ---------- NOTES (重點整理) ----------
+function notesPage(nts){
+  var chs = []; nts.forEach(function(n){ n.chapters.forEach(function(c){ chs.push(c); }); });
+  var h = '<div class="stick top"><button class="link" id="quit">← 回首頁</button><span class="sub">'+esc(prefs.subject)+' 重點整理</span></div>';
+  h += '<h1>'+esc(prefs.subject)+'・重點整理</h1>';
+  nts.forEach(function(n){ if(n.intro) h += '<p class="sub">'+esc(n.intro)+'</p>'; });
+  if(chs.length>1){
+    h += '<p class="sub" style="margin:4px 0">跳到章節：</p><div class="chips">';
+    chs.forEach(function(c,k){ h += '<button class="chip" data-jump="n'+k+'">'+esc(c.title)+'</button>'; });
+    h += '</div>';
+  }
+  chs.forEach(function(c,k){
+    h += '<h2 id="n'+k+'" style="scroll-margin-top:56px;color:var(--ink);font-size:20px">'+esc(c.title)+'</h2><div class="card notes">'+c.html+'</div>';
+  });
+  h += '<p class="sub" style="text-align:center">讀完可以回首頁，用「開始亂數練習」做記憶卡自我測驗。</p>';
+  app.innerHTML = h; window.scrollTo(0,0);
+  setFoot("⬆ 回到頂端", function(){ window.scrollTo(0,0); });
+  document.getElementById("quit").onclick = home;
+  app.querySelectorAll("[data-jump]").forEach(function(b){ b.onclick=function(){
+    var el=document.getElementById(b.dataset.jump); if(el) el.scrollIntoView({behavior:"smooth"}); }; });
+}
+
+home();
+}
+</script>
+<script>
+// ---------- 密碼鎖：用密碼解開 data.enc（AES-GCM，金鑰由 PBKDF2 從密碼算出） ----------
+(function(){
+"use strict";
+var PW_KEY = "quiz-pw";
+var app = document.getElementById("app");
+if("serviceWorker" in navigator && location.protocol !== "file:"){
+  window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); });
+}
+function getEnc(){
+  return fetch("data.enc").then(function(r){ if(!r.ok) throw new Error("net"); return r.arrayBuffer(); })
+    .then(function(b){ return new Uint8Array(b); });
+}
+function b64(s){ var bin=atob(s), u=new Uint8Array(bin.length); for(var i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i); return u; }
+// data.enc：題庫用一把資料金鑰加密，這把金鑰再用每個人的密碼各包一份
+function unlock(pw){
+  return getEnc().catch(function(){ throw new Error("net"); }).then(function(buf){
+    if(buf[0]!==81 || buf[1]!==90 || buf[2]!==50) throw new Error("format");
+    var hl = buf[3]*16777216 + buf[4]*65536 + buf[5]*256 + buf[6];
+    var head = JSON.parse(new TextDecoder().decode(buf.slice(7, 7+hl)));
+    var iv = buf.slice(7+hl, 19+hl), ct = buf.slice(19+hl);
+    var subtle = window.crypto && window.crypto.subtle;
+    if(!subtle) throw new Error("nocrypto");
+    var name = "";
+    return subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"])
+      .then(function(base){ return subtle.deriveKey({name:"PBKDF2", salt:b64(head.salt), iterations:head.iter, hash:"SHA-256"}, base, {name:"AES-GCM", length:256}, false, ["decrypt"]); })
+      .then(function(kek){
+        var i = 0;
+        function next(){
+          if(i >= head.keys.length) throw new Error("badpw");
+          var e = head.keys[i++];
+          return subtle.decrypt({name:"AES-GCM", iv:b64(e.iv)}, kek, b64(e.ct)).then(function(w){ return JSON.parse(new TextDecoder().decode(w)); }, next);
+        }
+        return next();
+      })
+      .then(function(w){ name = w.name; return subtle.importKey("raw", b64(w.k), "AES-GCM", false, ["decrypt"]); })
+      .then(function(dk){ return subtle.decrypt({name:"AES-GCM", iv:iv}, dk, ct); })
+      .then(function(plain){ var d = JSON.parse(new TextDecoder().decode(plain)); d.who = name; return d; });
+  });
+}
+function watermark(name){
+  var t = "刷題本・" + name + "・請勿外流";
+  var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="190"><text x="150" y="105" text-anchor="middle" transform="rotate(-28 150 95)" font-family="sans-serif" font-size="17" fill="rgba(128,128,128,0.16)">'
+    + t.replace(/[&<>]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;"}[c]; }) + '</text></svg>';
+  var d = document.createElement("div");
+  d.id = "wm"; d.setAttribute("aria-hidden", "true");
+  d.style.cssText = "position:fixed;left:0;top:0;right:0;bottom:0;pointer-events:none;z-index:50;background-repeat:repeat;background-image:url(\"data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg) + "\")";
+  document.body.appendChild(d);
+}
+function boot(data){
+  window.QUIZ_BANK = []; window.QUIZ_NOTES = [];
+  window.QUIZ_IMG = data.images || {};
+  data.scripts.forEach(function(s){ (new Function(s.code))(); });
+  if(data.who) watermark(data.who);
+  startApp();
+}
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+function msgOf(e){
+  var m = e && e.message;
+  if(m==="badpw") return "密碼不對，請再試一次。";
+  if(m==="net") return "讀不到題庫，請連上網路後再試一次。";
+  if(m==="nocrypto") return "這個瀏覽器不支援，請用 Safari 打開。";
+  return "發生錯誤，請重新整理後再試。";
+}
+function login(msg){
+  app.innerHTML = '<div style="max-width:360px;margin:12vh auto 0;text-align:center">'
+    + '<div style="font-size:48px">🔒</div><h1>段考刷題本</h1>'
+    + '<p class="sub">請輸入密碼</p>'
+    + '<form id="lf"><input type="text" name="username" value="quiz" autocomplete="username" style="display:none">'
+    + '<input id="pw" type="password" autocomplete="current-password" placeholder="密碼" style="width:100%;box-sizing:border-box;font-size:18px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)">'
+    + '<p id="err" style="color:var(--bad);min-height:1.4em;margin:8px 0">'+(msg?esc(msg):'')+'</p>'
+    + '<button class="btn primary" id="go" type="submit" style="width:100%">進入</button></form>'
+    + '<p class="sub" style="margin-top:16px">輸入一次之後，這支手機會記住密碼，沒網路也能用。</p></div>';
+  var pw = document.getElementById("pw"), go = document.getElementById("go"), err = document.getElementById("err");
+  document.getElementById("lf").onsubmit = function(ev){
+    ev.preventDefault();
+    var v = pw.value.trim(); if(!v){ pw.focus(); return; }
+    go.disabled = true; go.textContent = "解鎖中…"; err.textContent = "";
+    unlock(v).then(function(data){
+      try{ localStorage.setItem(PW_KEY, v); }catch(e){}
+      boot(data);
+    }).catch(function(e){
+      go.disabled = false; go.textContent = "進入"; err.textContent = msgOf(e); pw.select();
+    });
+  };
+}
+var saved = null; try{ saved = localStorage.getItem(PW_KEY); }catch(e){}
+if(saved){
+  app.innerHTML = '<p class="sub" style="text-align:center;margin-top:30vh">載入中…</p>';
+  unlock(saved).then(boot).catch(function(e){
+    if(e && e.message==="badpw"){ try{ localStorage.removeItem(PW_KEY); }catch(x){} login("密碼已經更換，請輸入新密碼。"); }
+    else login(msgOf(e));
+  });
+} else login("");
+})();
+</script>
+</body>
+</html>
