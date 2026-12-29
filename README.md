@@ -22,7 +22,7 @@
 - 密碼清單另外用「家長」密碼加密存在 `keys.enc`，換電腦時可以還原。
 
 ## 四、之後新增科目或題目
-把新題目傳給 Claude。題庫原文放在 `src/`（不上傳），用 `tools/vault.py` 加密成 `data.enc` 後上傳：
+把新題目傳給 Claude，並說明是哪一次段考（App 首頁可切換段考，打開時預設最新一次）。題庫原文放在 `src/`（不上傳），用 `tools/vault.py` 加密成 `data.enc` 後上傳：
 ```
 QUIZ_PW=家長密碼 python3 tools/vault.py decrypt   # 從 data.enc、keys.enc 還原 src/
 python3 tools/vault.py encrypt                  # 把 src/ 加密成 data.enc

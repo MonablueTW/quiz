@@ -135,30 +135,45 @@ var ALL = [];
 BANK.forEach(function(set){
   set.questions.forEach(function(q){
     q.subject = set.subject; q.set = set.set;
+    q.exam = set.exam || "高一上 第二次段考"; q.examKey = set.examKey || "115-1-2";
     q.id = set.subject + "|" + set.set + "|" + q.n;
     q.type = q.type || (q.ans.length > 1 ? "multi" : "single");
     ALL.push(q);
   });
 });
-function subjects(){ var s=[]; ALL.forEach(function(q){ if(s.indexOf(q.subject)<0) s.push(q.subject); });
-  NOTES.forEach(function(n){ if(s.indexOf(n.subject)<0) s.push(n.subject); }); return s; }
-function notesOf(subj){ return NOTES.filter(function(n){ return n.subject===subj; }); }
+NOTES.forEach(function(n){ n.exam = n.exam || "高一上 第二次段考"; n.examKey = n.examKey || "115-1-2"; });
+BANK.forEach(function(set){ set.exam = set.exam || "高一上 第二次段考"; set.examKey = set.examKey || "115-1-2"; });
+// 段考清單：新的排前面
+function exams(){ var m={};
+  BANK.concat(NOTES).forEach(function(x){ m[x.exam] = x.examKey; });
+  return Object.keys(m).sort(function(a,b){ return m[a]<m[b] ? 1 : m[a]>m[b] ? -1 : 0; }); }
+function subjects(ex){ ex = ex || prefs.exam; var s=[];
+  ALL.forEach(function(q){ if(q.exam===ex && s.indexOf(q.subject)<0) s.push(q.subject); });
+  NOTES.forEach(function(n){ if(n.exam===ex && s.indexOf(n.subject)<0) s.push(n.subject); }); return s; }
+function inCur(q){ return q.exam===prefs.exam && q.subject===prefs.subject; }
+function notesOf(subj){ return NOTES.filter(function(n){ return n.exam===prefs.exam && n.subject===subj; }); }
 function unitsOf(subj){ var s=[];
-  BANK.forEach(function(set){ if(set.subject===subj && set.units) set.units.forEach(function(u){ if(s.indexOf(u)<0) s.push(u); }); });
-  ALL.forEach(function(q){ if(q.subject===subj && q.unit && s.indexOf(q.unit)<0) s.push(q.unit); }); return s; }
+  BANK.forEach(function(set){ if(set.exam===prefs.exam && set.subject===subj && set.units) set.units.forEach(function(u){ if(s.indexOf(u)<0) s.push(u); }); });
+  ALL.forEach(function(q){ if(q.exam===prefs.exam && q.subject===subj && q.unit && s.indexOf(q.unit)<0) s.push(q.unit); }); return s; }
 function rec(q){ return DB.q[q.id] || (DB.q[q.id] = {seen:0, correct:0, wrong:0, streak:0, inBook:false}); }
 
 var prefs = {
-  subject: DB.prefs.subject && subjects().indexOf(DB.prefs.subject)>=0 ? DB.prefs.subject : subjects()[0],
+  exam: exams()[0],   // 每次打開都先進最新的段考
+  subject: DB.prefs.subject,
   units: DB.prefs.units || [],     // empty = all
   type: DB.prefs.type || "all",
   count: DB.prefs.count || 10
 };
-function savePrefs(){ DB.prefs = prefs; save(); }
+function fixPrefs(){
+  var ss = subjects(); if(ss.indexOf(prefs.subject)<0){ prefs.subject = ss[0]; prefs.units = []; }
+  var us = unitsOf(prefs.subject); prefs.units = prefs.units.filter(function(u){ return us.indexOf(u)>=0; });
+}
+fixPrefs();
+function savePrefs(){ for(var k in prefs) DB.prefs[k] = prefs[k]; save(); }
 
 function pool(){
   return ALL.filter(function(q){
-    if(q.subject !== prefs.subject) return false;
+    if(!inCur(q)) return false;
     if(prefs.units.length && prefs.units.indexOf(q.unit) < 0) return false;
     if(prefs.type !== "all" && q.type !== prefs.type) return false;
     return true;
@@ -210,10 +225,10 @@ function setFoot(label, fn, disabled){
 // ---------- HOME ----------
 function home(){
   setFoot(null);
-  var subjAll0 = ALL.filter(function(q){ return q.subject===prefs.subject; });
+  var subjAll0 = ALL.filter(inCur);
   if(prefs.type!=="all" && !subjAll0.some(function(q){ return q.type===prefs.type; })){ prefs.type="all"; savePrefs(); }
   var p = pool();
-  var subjAll = ALL.filter(function(q){ return q.subject===prefs.subject; });
+  var subjAll = ALL.filter(inCur);
   var book = subjAll.filter(function(q){ return DB.q[q.id] && DB.q[q.id].inBook; });
   var seen=0, cor=0, tot=0;
   subjAll.forEach(function(q){ var r=DB.q[q.id]; if(r && r.seen){ seen++; cor+=r.correct; tot+=r.correct+r.wrong; } });
@@ -224,6 +239,12 @@ function home(){
   h += '<h1>段考刷題本</h1><p class="sub">分科亂數練習・錯題本・詳解・可離線</p>';
   if(!standalone){
     h += '<div class="hint">📱 iPhone 用法：用 Safari 打開本頁 → 點下方「分享」按鈕 → 選「加入主畫面」。之後從桌面圖示打開，沒有網路也能練習。</div>';
+  }
+  var exs = exams();
+  if(exs.length > 1){
+    h += '<h2>段考</h2><div class="chips">';
+    exs.forEach(function(x){ h += '<button class="chip" data-exam="'+esc(x)+'" aria-pressed="'+(x===prefs.exam)+'">'+esc(x)+'</button>'; });
+    h += '</div>';
   }
   h += '<h2>科目</h2><div class="chips">';
   subjects().forEach(function(s){ h += '<button class="chip" data-subj="'+esc(s)+'" aria-pressed="'+(s===prefs.subject)+'">'+esc(s)+'</button>'; });
@@ -262,13 +283,14 @@ function home(){
   h += '<button class="btn ghost" id="goBook"'+(book.length?'':' disabled')+'>錯題複習（'+book.length+' 題）</button>';
   h += '<button class="btn ghost" id="goList"'+(book.length?'':' disabled')+'>看錯題本清單</button>';
   h += '<p style="text-align:center;margin-top:24px"><button class="link" id="lock" style="color:var(--muted);font-size:14px">🔒 登出（下次要重新輸入密碼）</button></p>';
-  h += '<p style="text-align:center;margin-top:8px"><button class="link" id="reset" style="color:var(--muted);font-size:14px">清除「'+esc(prefs.subject)+'」的作答紀錄</button></p>';
+  h += '<p style="text-align:center;margin-top:8px"><button class="link" id="reset" style="color:var(--muted);font-size:14px">清除「'+esc(prefs.exam+" "+prefs.subject)+'」的作答紀錄</button></p>';
   app.innerHTML = h;
   setFoot(p.length ? "開始亂數練習" : "沒有符合條件的題目", function(){
     var n = prefs.count || p.length;
     start(pickWeighted(p, Math.min(n, p.length)), "practice");
   }, !p.length);
 
+  app.querySelectorAll("[data-exam]").forEach(function(b){ b.onclick=function(){ prefs.exam=b.dataset.exam; fixPrefs(); savePrefs(); home(); }; });
   app.querySelectorAll("[data-subj]").forEach(function(b){ b.onclick=function(){ prefs.subject=b.dataset.subj; prefs.units=[]; savePrefs(); home(); }; });
   app.querySelectorAll("[data-unit]").forEach(function(b){ b.onclick=function(){
     var u=b.dataset.unit, i=prefs.units.indexOf(u); if(i>=0) prefs.units.splice(i,1); else prefs.units.push(u); savePrefs(); home(); }; });
@@ -285,7 +307,7 @@ function home(){
     location.reload();
   };
   document.getElementById("reset").onclick=function(){
-    if(!confirm("確定清除「"+prefs.subject+"」的作答紀錄與錯題本？")) return;
+    if(!confirm("確定清除「"+prefs.exam+" "+prefs.subject+"」的作答紀錄與錯題本？")) return;
     subjAll.forEach(function(q){ delete DB.q[q.id]; }); save(); home();
   };
   window.scrollTo(0,0);
@@ -413,7 +435,7 @@ function bookList(book){
 
 // ---------- STUDY (先行複習) ----------
 var T = null;
-function studyKey(){ return prefs.subject+"|"+prefs.units.slice().sort().join(",")+"|"+prefs.type; }
+function studyKey(){ return prefs.exam+"|"+prefs.subject+"|"+prefs.units.slice().sort().join(",")+"|"+prefs.type; }
 function studyStart(list){
   list = list.slice().sort(function(a,b){ return a.set===b.set ? a.n-b.n : (a.set<b.set?-1:1); });
   var pos = (DB.prefs.studyPos||{})[studyKey()], i = 0;
@@ -471,7 +493,7 @@ function overview(list){
   var used = units.filter(function(u){ return list.some(function(q){ return q.unit===u; }); });
   var h = '<div class="stick top"><button class="link" id="quit">← 回首頁</button>'
      + '<button class="chip" id="hideTg" aria-pressed="'+hide+'">'+(hide?'🙈 答案已遮住':'👀 答案顯示中')+'</button></div>';
-  h += '<h1>全部題目一覽</h1><p class="sub">'+esc(prefs.subject)+'・共 '+list.length+' 題・上方按鈕可隨時切換遮住／顯示答案</p>';
+  h += '<h1>全部題目一覽</h1><p class="sub">'+esc(prefs.exam+" "+prefs.subject)+'・共 '+list.length+' 題・上方按鈕可隨時切換遮住／顯示答案</p>';
   if(used.length>1){
     h += '<p class="sub" style="margin:4px 0">跳到單元：</p><div class="chips">';
     used.forEach(function(u,k){ h += '<button class="chip" data-jump="u'+k+'">'+esc(u)+'</button>'; });
