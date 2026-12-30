@@ -32,6 +32,7 @@ ALPHABET = "abcdefghjkmnpqrstuvwxyz23456789"  # 去掉容易看錯的 i l o 0 1
 SCRIPTS = [
     "data/history-115-1-2.js",
     "data/history-115-1-3.js",
+    "data/chinese-115-1-3.js",
     "data/chinese-115-1-2.js",
     "data/english-abc-2026-09.js",
     "data/math-115-1-2.js",

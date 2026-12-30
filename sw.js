@@ -1,5 +1,5 @@
 // 離線快取。更新題庫（重新產生 data.enc）時，把 VERSION 數字 +1
-var VERSION = "v10";
+var VERSION = "v11";
 var FILES = [
   "./",
   "index.html",
